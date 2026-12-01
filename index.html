@@ -89,6 +89,7 @@ button,input,textarea{font:inherit}
 .captionInput{width:100%;background:#0B0B0A;border:1px solid #2C2C29;border-radius:8px;padding:8px 11px;color:#DDD;font-size:12px;outline:0}
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0B0B0A;border:1px solid #262624;border-radius:8px;padding:3px}
 .seg2{grid-template-columns:1fr 1fr}
+.seg4{grid-template-columns:repeat(4,1fr)}
 .seg button{position:relative;z-index:1;border:0;border-radius:6px;padding:6px 8px;background:transparent;color:#9B9B96;font-size:11.5px;cursor:pointer;transition:color var(--m-slide) var(--m-ease),transform var(--m-press) var(--m-ease)}
 .seg button.active{background:#262623;color:#F4EFE6}
 .seg.m-has-ind button.active{background:transparent}
@@ -209,6 +210,7 @@ button,input,textarea{font:inherit}
           <button class="pop-item" id="replayBtn" type="button" disabled title="Type something first to record a session replay"><span class="pop-k">Video</span><span class="pop-v">Export replay</span></button>
         </div>
       </div>
+      <button class="exportBtn" id="helpBtn" type="button" title="Keyboard shortcuts (Alt+?)" aria-label="Keyboard shortcuts">?</button>
     </div>
   </div>
 </main>
@@ -293,8 +295,11 @@ button,input,textarea{font:inherit}
           <div class="palette-grid" id="posterPalettes"></div>
           <div class="sublabel">Garden Density</div>
           <div class="seg" id="posterDensities"></div>
+          <div class="sublabel">Flower</div>
+          <div class="seg seg4" id="posterFlowers"></div>
         </div>
       </div>
+      <button class="exportBtn" id="helpBtn" type="button" title="Keyboard shortcuts (Alt+?)" aria-label="Keyboard shortcuts">?</button>
     </div>
     <div class="poster-actions" data-sec="export">
       <div class="panel-meta" id="exportSpec">EXPORT · 1080 × 1080</div>
@@ -403,6 +408,8 @@ let ratioIdx = 0;
 let styleIdx = 0;
 let posterFontIdx = 0;
 let posterDensityIdx = 1;
+let posterFlowerIdx = 0;
+let posterFlowerInitialized = false;
 let posterAlign = 'center';
 let posterScaleIdx = 1;
 let posterWordsInitialized = false;
@@ -413,6 +420,10 @@ let hasInteracted = false;
 const ghostStartAt = performance.now();
 let ghostC = null;
 const reducedMotionQ = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+let ghostCaretSize = 0;
+let ghostCaretKey = '';
+const TULIP_PETALS = [[-0.26, 0.34, 0.62, -0.34], [0.26, 0.34, 0.62, -0.34], [0, 0.36, 0.68, -0.4]];
+const LAVENDER_DIRS = [-1, 1];
 
 const undoStack = [];
 const redoStack = [];
@@ -1195,7 +1206,8 @@ function syncLiveText() {
   if (el) el.textContent = word;
 }
 
-function saveToStorage() {
+let saveTimer = 0;
+function writeStorageNow() {
   try {
     const data = {
       word,
@@ -1213,11 +1225,19 @@ function saveToStorage() {
       posterAlign,
       posterScaleIdx,
       posterDensityIdx,
-      posterFontIdx
+      posterFontIdx,
+      posterFlowerIdx
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (_) {}
 }
+function saveToStorage() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = 0; writeStorageNow(); }, 300);
+}
+addEventListener('pagehide', () => {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; writeStorageNow(); }
+});
 
 function loadFromStorage() {
   try {
@@ -1247,6 +1267,10 @@ function loadFromStorage() {
     if (Number.isInteger(d.posterScaleIdx) && d.posterScaleIdx >= 0 && d.posterScaleIdx < scales.length) posterScaleIdx = d.posterScaleIdx;
     if (Number.isInteger(d.posterDensityIdx) && d.posterDensityIdx >= 0 && d.posterDensityIdx < densities.length) posterDensityIdx = d.posterDensityIdx;
     if (Number.isInteger(d.posterFontIdx) && d.posterFontIdx >= 0 && d.posterFontIdx < fonts.length) posterFontIdx = d.posterFontIdx;
+    if (Number.isInteger(d.posterFlowerIdx) && d.posterFlowerIdx >= 0 && d.posterFlowerIdx < flowerTypes.length) {
+      posterFlowerIdx = d.posterFlowerIdx;
+      posterFlowerInitialized = true;
+    }
   } catch (_) {}
 }
 
@@ -1271,6 +1295,7 @@ function syncHash() {
   if (posterScaleIdx !== 1) params.set('sc', String(posterScaleIdx));
   if (posterDensityIdx !== 1) params.set('pd', String(posterDensityIdx));
   if (posterFontIdx !== 0) params.set('pf', String(posterFontIdx));
+  if (posterFlowerIdx !== 0) params.set('pfl', String(posterFlowerIdx));
   try { history.replaceState(null, '', '#' + params.toString()); } catch (_) {}
   saveToStorage();
 }
@@ -1294,7 +1319,11 @@ function loadFromHash() {
     }
     if (params.has('fl')) {
       const fl = parseInt(params.get('fl'), 10);
-      if (fl >= 0 && fl < flowerTypes.length) flowerIdx = fl;
+      if (fl >= 0 && fl < flowerTypes.length) { flowerIdx = fl; posterFlowerIdx = fl; }
+    }
+    if (params.has('pfl')) {
+      const pfl = parseInt(params.get('pfl'), 10);
+      if (pfl >= 0 && pfl < flowerTypes.length) { posterFlowerIdx = pfl; posterFlowerInitialized = true; }
     }
     if (params.has('s')) {
       const s = parseInt(params.get('s'), 10);
@@ -1348,7 +1377,7 @@ function focusType() {
   if (mode === 'type') inp.focus({ preventScroll: true });
 }
 
-function setpal(i) {
+function setpal(i, skipHash = false) {
   pal = i;
   const p = palettes[i];
   document.documentElement.style.setProperty('--bg', p[1]);
@@ -1360,7 +1389,7 @@ function setpal(i) {
   document.querySelector('meta[name=theme-color]').content = p[1];
   document.querySelectorAll('.swatch').forEach((b, j) => b.classList.toggle('active', j === i));
   document.querySelectorAll('#posterPalettes .pal-chip').forEach((b, j) => b.classList.toggle('active', j === i));
-  syncHash();
+  if (!skipHash) syncHash();
   if (mode === 'poster') drawPoster(performance.now());
 }
 
@@ -1469,6 +1498,21 @@ densities.forEach((d, i) => {
     drawPoster(performance.now());
   };
   document.querySelector('#posterDensities').append(b);
+});
+
+flowerTypes.forEach((fl, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = i === posterFlowerIdx ? 'active' : '';
+  b.textContent = fl[0].toUpperCase() + fl.slice(1);
+  b.onclick = () => {
+    posterFlowerIdx = i;
+    posterFlowerInitialized = true;
+    document.querySelectorAll('#posterFlowers button').forEach((x, j) => x.classList.toggle('active', j === i));
+    syncHash();
+    drawPoster(performance.now());
+  };
+  document.querySelector('#posterFlowers').append(b);
 });
 
 ratios.forEach((r, i) => {
@@ -1605,6 +1649,7 @@ function initSlidingIndicators() {
 
     // Arrow-key navigation inside segmented groups
     list.addEventListener('keydown', e => {
+  markUserInput();
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const btns = [...list.querySelectorAll('button')];
       const idx = btns.indexOf(document.activeElement);
@@ -1619,7 +1664,7 @@ function initSlidingIndicators() {
 initSlidingIndicators();
 
 function applyStateToUI(skipHash = false) {
-  setpal(pal);
+  setpal(pal, skipHash);
   const flName = flowerTypes[flowerIdx];
   document.querySelector('#flowerBtn .pop-v').textContent = flName[0].toUpperCase() + flName.slice(1);
   document.querySelector('#densityBtn .pop-v').textContent = densities[densityIdx].name;
@@ -1633,6 +1678,7 @@ function applyStateToUI(skipHash = false) {
   document.querySelectorAll('#posterAligns button').forEach((x, j) => x.classList.toggle('active', aligns[j] === posterAlign));
   document.querySelectorAll('#posterScales button').forEach((x, j) => x.classList.toggle('active', j === posterScaleIdx));
   document.querySelectorAll('#posterDensities button').forEach((x, j) => x.classList.toggle('active', j === posterDensityIdx));
+  document.querySelectorAll('#posterFlowers button').forEach((x, j) => x.classList.toggle('active', j === posterFlowerIdx));
   document.querySelectorAll('#ratios .card').forEach((x, j) => x.classList.toggle('active', j === ratioIdx));
   document.querySelectorAll('#styles .card').forEach((x, j) => x.classList.toggle('active', j === styleIdx));
   document.querySelectorAll('#motions .card').forEach((x, j) => x.classList.toggle('active', j === preset));
@@ -1641,16 +1687,26 @@ function applyStateToUI(skipHash = false) {
   if (typeof setMode === 'function') setMode(mode, skipHash);
 }
 
-let _gardenCache = null;
+const _gardenCache = new Map();
+const GARDEN_CACHE_MAX = 4;
 function invalidateGardenCache() {
-  _gardenCache = null;
+  _gardenCache.clear();
+  ghostCaretKey = '';
 }
 function getGardenLayout(text, w, h, context, gardenSeed, isPoster = false, densityMult = densities[densityIdx].mult, fIdx = fontIdx, align = 'center', scaleMult = 1, compStyle = 0, flowerType = flowerTypes[flowerIdx]) {
   const cw = context && context.canvas ? context.canvas.width : 0;
   const key = `${text}\0${w}\0${h}\0${cw}\0${gardenSeed}\0${densityMult}\0${fIdx}\0${align}\0${scaleMult}\0${compStyle}\0${isPoster ? 1 : 0}\0${flowerType}`;
-  if (_gardenCache && _gardenCache.key === key) return _gardenCache.val;
+  if (_gardenCache.has(key)) {
+    const val = _gardenCache.get(key);
+    _gardenCache.delete(key);
+    _gardenCache.set(key, val);
+    return val;
+  }
   const val = buildGarden(text, w, h, context, gardenSeed, isPoster, densityMult, fIdx, align, scaleMult, compStyle, flowerType);
-  _gardenCache = { key, val };
+  if (_gardenCache.size >= GARDEN_CACHE_MAX) {
+    _gardenCache.delete(_gardenCache.keys().next().value);
+  }
+  _gardenCache.set(key, val);
   return val;
 }
 if (document.fonts) {
@@ -1661,14 +1717,52 @@ if (document.fonts) {
   ]).then(invalidateGardenCache).catch(() => {});
 }
 
-loadFromStorage();
-loadFromHash();
+function resetStateDefaults() {
+  pal = 0;
+  word = '';
+  seed = (Math.random() * 1e9) | 0;
+  densityIdx = 1;
+  fontIdx = 0;
+  flowerIdx = 0;
+  mode = 'type';
+  posterSeed = 7;
+  preset = 0;
+  ratioIdx = 0;
+  styleIdx = 0;
+  posterFontIdx = 0;
+  posterDensityIdx = 1;
+  posterFlowerIdx = 0;
+  posterFlowerInitialized = false;
+  posterAlign = 'center';
+  posterScaleIdx = 1;
+  posterWordsInitialized = false;
+  const wEl = document.querySelector('#words');
+  if (wEl) wEl.value = 'red poppy';
+  const cEl = document.querySelector('#caption');
+  if (cEl) cEl.value = 'botanical specimen';
+}
+
+function hasHashParams() {
+  return Boolean(location.hash && location.hash.length >= 2 && new URLSearchParams(location.hash.slice(1)).toString().length > 0);
+}
+
+if (hasHashParams()) {
+  resetStateDefaults();
+  loadFromHash();
+} else {
+  loadFromStorage();
+}
 if (word.length > 0) hasInteracted = true;
 applyStateToUI(true);
 
 addEventListener('hashchange', () => {
-  loadFromHash();
-  if (word.length > 0) hasInteracted = true;
+  resetStateDefaults();
+  if (hasHashParams()) {
+    loadFromHash();
+  } else {
+    loadFromStorage();
+  }
+  hasInteracted = word.length > 0;
   applyStateToUI(true);
 });
 
@@ -1683,8 +1777,13 @@ function resize() {
   resizeEnvironment();
   if (mode === 'poster') fitPosterCanvas();
 }
-addEventListener('resize', resize);
-window.visualViewport?.addEventListener('resize', resize);
+let resizeTimer = 0;
+function scheduleResize() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resize, 120);
+}
+addEventListener('resize', scheduleResize);
+window.visualViewport?.addEventListener('resize', scheduleResize);
 if (typeof ResizeObserver !== 'undefined') {
   new ResizeObserver(() => fitPosterCanvas()).observe(document.querySelector('#posterStage'));
 }
@@ -1807,8 +1906,6 @@ function buildGarden(text, w, h, context, gardenSeed, isPoster = false, densityM
   return { lineLayouts, size, stems };
 }
 
-const TULIP_PETALS = [[-0.26, 0.34, 0.62, -0.34], [0.26, 0.34, 0.62, -0.34], [0, 0.36, 0.68, -0.4]];
-const LAVENDER_DIRS = [-1, 1];
 function poppy(g, x, y, r, angle, open = 1, kind = 'poppy') {
   if (open <= 0.02 || r <= 0.5) return;
   const P = palettes[pal];
@@ -2101,7 +2198,7 @@ function drawPosterChrome(g, w, h, P, text, compStyle, lineLayouts, size) {
   g.restore();
 }
 
-function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, gardenSeed = seed, motionPreset = preset, loopDur = dur[preset], fillBg = poster) {
+function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, gardenSeed = seed, motionPreset = preset, loopDur = dur[preset], fillBg = poster, disablePointer = false, fx = null) {
   const P = palettes[pal];
   if (fillBg) {
     g.fillStyle = P[1];
@@ -2115,6 +2212,7 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
   const dMult = poster ? densities[posterDensityIdx].mult : densities[densityIdx].mult;
   const align = poster ? posterAlign : 'center';
   const sMult = poster ? scales[posterScaleIdx].mult : 1;
+  const flType = flowerTypes[poster ? posterFlowerIdx : flowerIdx];
 
   const phase = poster ? (((time % loopDur) + loopDur) % loopDur) / loopDur : 0;
   const tau = Math.PI * 2;
@@ -2134,7 +2232,7 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
     }
   }
 
-  const { lineLayouts, size, stems } = getGardenLayout(visibleText, w, h, g, gardenSeed, poster, dMult, fIdx, align, sMult, compStyle);
+  const { lineLayouts, size, stems } = getGardenLayout(visibleText, w, h, g, gardenSeed, poster, dMult, fIdx, align, sMult, compStyle, flType);
   g.font = getFont(size, fIdx);
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
@@ -2163,7 +2261,7 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
     let open = 1;
     let sway = poster ? 0.024 * Math.sin(phase * tau + s.phase) : 0.012 * Math.sin(time / 600 + s.phase);
 
-    if (!poster && ptr.x > -500) {
+    if (!poster && !disablePointer && ptr.x > -500) {
       const distPtr = Math.hypot(s.ex - ptr.x, s.ey - ptr.y);
       const radius = size * 1.6;
       if (distPtr < radius) {
@@ -2254,7 +2352,10 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
 
   if (!poster) {
     const now = time;
-    for (const pl of planted) {
+    const activePlanted = fx ? fx.planted : planted;
+    const activeWithering = fx ? fx.withering : withering;
+    const activeCutPetals = fx ? fx.cutPetals : cutPetals;
+    for (const pl of activePlanted) {
       const age = Math.min(1, (now - pl.at) / 450);
       const sway = 0.08 * Math.sin(now / 600 + pl.phase);
       g.strokeStyle = P[3];
@@ -2266,10 +2367,10 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
       poppy(g, pl.x + sway * 24, pl.y, 16 * age, sway, age, 'poppy');
     }
 
-    for (let i = withering.length - 1; i >= 0; i--) {
-      const wt = withering[i];
+    for (let i = activeWithering.length - 1; i >= 0; i--) {
+      const wt = activeWithering[i];
       const p = (now - wt.at) / 420;
-      if (p >= 1) { withering.splice(i, 1); continue; }
+      if (p >= 1) { activeWithering.splice(i, 1); continue; }
       const alpha = 1 - p;
       const droop = p * 26;
       g.save();
@@ -2284,10 +2385,10 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
       g.restore();
     }
 
-    for (let i = cutPetals.length - 1; i >= 0; i--) {
-      const pt = cutPetals[i];
+    for (let i = activeCutPetals.length - 1; i >= 0; i--) {
+      const pt = activeCutPetals[i];
       const p = (now - pt.at) / 950;
-      if (p >= 1) { cutPetals.splice(i, 1); continue; }
+      if (p >= 1) { activeCutPetals.splice(i, 1); continue; }
       const px = pt.x + pt.vx * p * 90 + Math.sin(p * 8 + pt.phase) * 14;
       const py = pt.y + pt.vy * p * 50 + p * p * 110;
       g.save();
@@ -2348,11 +2449,26 @@ function drawGarden(g, w, h, text, time, poster = false, showCaret = !poster, ga
 }
 
 // Idle-aware animation loops (zero rendering when hidden or in other mode)
+const isCoarsePointer = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+let lastInputAt = performance.now();
+function markUserInput() {
+  lastInputAt = performance.now();
+}
+function shouldThrottle30(now) {
+  return isCoarsePointer || (now - lastInputAt > 5000);
+}
+
 function startTypeLoop() {
   cancelAnimationFrame(typeRafId);
+  let lastDraw = 0;
   function tick() {
     if (mode !== 'type' || document.hidden) { typeRafId = 0; return; }
     const now = performance.now();
+    if (shouldThrottle30(now) && now - lastDraw < 33) {
+      typeRafId = requestAnimationFrame(tick);
+      return;
+    }
+    lastDraw = now;
     if (!hasInteracted && word === '') {
       let ghostText = 'bloom';
       if (!reducedMotionQ || !reducedMotionQ.matches) {
@@ -2378,9 +2494,13 @@ function startTypeLoop() {
       ctx.restore();
       if (now - caretAt < 500 || Math.floor(now / 530) % 2 === 0) {
         const P = palettes[pal];
-        const { size } = getGardenLayout('', innerWidth, viewH, ctx, seed, false);
+        const cKey = `${innerWidth}\0${viewH}\0${fontIdx}`;
+        if (cKey !== ghostCaretKey) {
+          ghostCaretSize = layout('', innerWidth, viewH, ctx, false, fontIdx).size;
+          ghostCaretKey = cKey;
+        }
         ctx.fillStyle = P[5];
-        ctx.fillRect(innerWidth / 2, viewH / 2 - size * 0.4, Math.max(2, size * 0.03), size * 0.8);
+        ctx.fillRect(innerWidth / 2, viewH / 2 - ghostCaretSize * 0.4, Math.max(2, ghostCaretSize * 0.03), ghostCaretSize * 0.8);
       }
     } else {
       drawGarden(ctx, innerWidth, viewH, word, now, false, true, seed);
@@ -2392,9 +2512,16 @@ function startTypeLoop() {
 
 function startPosterLoop() {
   cancelAnimationFrame(posterRafId);
+  let lastDraw = 0;
   function tick() {
     if (mode !== 'poster' || document.hidden) { posterRafId = 0; return; }
-    if (!isExporting) drawPoster(performance.now());
+    const now = performance.now();
+    if (shouldThrottle30(now) && now - lastDraw < 33) {
+      posterRafId = requestAnimationFrame(tick);
+      return;
+    }
+    lastDraw = now;
+    if (!isExporting) drawPoster(now);
     posterRafId = requestAnimationFrame(tick);
   }
   posterRafId = requestAnimationFrame(tick);
@@ -2418,33 +2545,33 @@ function pushUndo() {
   redoStack.length = 0;
 }
 
-function spawnCutPetals() {
-  const { lineLayouts, size } = getGardenLayout(word, innerWidth, viewH, ctx, seed, false);
+function spawnCutPetals(targetArr = cutPetals, w = innerWidth, h = viewH, g = ctx, text = word, gSeed = seed, atTime = performance.now(), rng = Math.random) {
+  const { lineLayouts, size } = getGardenLayout(text, w, h, g, gSeed, false);
   const lastLine = lineLayouts[lineLayouts.length - 1];
-  const originX = lastLine ? lastLine.startX + lastLine.lineW : innerWidth / 2;
-  const originY = lastLine ? lastLine.baseline - size * 0.5 : viewH / 2;
+  const originX = lastLine ? lastLine.startX + lastLine.lineW : w / 2;
+  const originY = lastLine ? lastLine.baseline - size * 0.5 : h / 2;
   for (let i = 0; i < 9; i++) {
-    cutPetals.push({
-      x: originX + (Math.random() - 0.5) * size * 0.8,
-      y: originY + (Math.random() - 0.5) * size * 0.4,
-      vx: (Math.random() - 0.5) * 2.4,
-      vy: -0.6 - Math.random() * 1.8,
+    targetArr.push({
+      x: originX + (rng() - 0.5) * size * 0.8,
+      y: originY + (rng() - 0.5) * size * 0.4,
+      vx: (rng() - 0.5) * 2.4,
+      vy: -0.6 - rng() * 1.8,
       r: Math.max(4, size * 0.055),
-      rot: Math.random() * 6,
-      spin: (Math.random() - 0.5) * 8,
-      phase: Math.random() * 6,
-      at: performance.now()
+      rot: rng() * 6,
+      spin: (rng() - 0.5) * 8,
+      phase: rng() * 6,
+      at: atTime
     });
   }
 }
 
-function spawnWither() {
-  const { lineLayouts, size } = getGardenLayout(word, innerWidth, viewH, ctx, seed, false);
+function spawnWither(targetArr = withering, w = innerWidth, h = viewH, g = ctx, text = word, gSeed = seed, atTime = performance.now(), rng = Math.random) {
+  const { lineLayouts, size } = getGardenLayout(text, w, h, g, gSeed, false);
   const lastLine = lineLayouts[lineLayouts.length - 1];
   if (!lastLine) return;
   const x = lastLine.startX + lastLine.lineW;
   const y = lastLine.baseline - size * 0.2;
-  withering.push({ x, y, h: size * 0.48, dir: Math.random() > 0.5 ? 1 : -1, at: performance.now() });
+  targetArr.push({ x, y, h: size * 0.48, dir: rng() > 0.5 ? 1 : -1, at: atTime });
 }
 
 function addText(s) {
@@ -2550,6 +2677,7 @@ function handleTypeKeydown(e) {
 }
 
 inp.addEventListener('keydown', e => {
+  markUserInput();
   if (!e.ctrlKey && !e.metaKey && !e.altKey) hasInteracted = true;
   handleTypeKeydown(e);
 });
@@ -2599,7 +2727,9 @@ document.querySelector('#app').addEventListener('click', e => {
   if (!e.target.closest('button, .popover')) focusType();
 });
 
-addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; });
+addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; markUserInput(); });
+addEventListener('pointerdown', markUserInput, true);
+addEventListener('input', markUserInput, true);
 
 function hasOpenPopover() {
   return !!document.querySelector('.popover:not([hidden])');
@@ -2653,11 +2783,13 @@ function toggleShortcutSheet(force) {
   }
 }
 document.querySelector('#shortcutClose').onclick = () => toggleShortcutSheet(false);
+document.querySelector('#helpBtn').onclick = e => { e.stopPropagation(); toggleShortcutSheet(true); };
 shortcutSheet.addEventListener('pointerdown', e => {
   if (e.target === shortcutSheet) { e.preventDefault(); toggleShortcutSheet(false); }
 });
 
 addEventListener('keydown', e => {
+  markUserInput();
   if (!shortcutSheet.hidden && e.key === 'Escape') {
     e.preventDefault();
     toggleShortcutSheet(false);
@@ -2806,7 +2938,7 @@ function exportPNG() {
   cv.height = c.height;
   const cg = cv.getContext('2d');
   cg.setTransform(d, 0, 0, d, 0, 0);
-  drawGarden(cg, innerWidth, viewH, word, performance.now(), false, false, seed, preset, dur[preset], true);
+  drawGarden(cg, innerWidth, viewH, word, performance.now(), false, false, seed, preset, dur[preset], true, true);
   cv.toBlob(b => download(b, 'letterbloom.png'));
 }
 
@@ -2826,9 +2958,10 @@ function exportSVG(forPoster = false) {
   const align = forPoster ? posterAlign : 'center';
   const sMult = forPoster ? scales[posterScaleIdx].mult : 1;
   const compStyle = forPoster ? styleIdx : 0;
+  const flType = flowerTypes[forPoster ? posterFlowerIdx : flowerIdx];
 
   const g = document.createElement('canvas').getContext('2d');
-  const { lineLayouts, size, stems } = buildGarden(text, W, H, g, gSeed, forPoster, dMult, fIdx, align, sMult, compStyle);
+  const { lineLayouts, size, stems } = buildGarden(text, W, H, g, gSeed, forPoster, dMult, fIdx, align, sMult, compStyle, flType);
   const parts = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="${P[1]}"/>`];
 
   const sw = Math.max(1, size * 0.012);
@@ -2930,7 +3063,7 @@ document.querySelector('#replayBtn').onclick = async e => {
   let accMs = 150;
   for (let i = 0; i < replayEvents.length; i++) {
     if (i > 0) accMs += Math.min(600, Math.max(16, replayEvents[i].t - replayEvents[i - 1].t));
-    timeline.push({ tMs: accMs, word: replayEvents[i].word, seed: replayEvents[i].seed });
+    timeline.push({ tMs: accMs, action: replayEvents[i].action, word: replayEvents[i].word, seed: replayEvents[i].seed });
   }
   const totalMs = accMs + 800;
   const fps = 30;
@@ -2959,15 +3092,22 @@ document.querySelector('#replayBtn').onclick = async e => {
     let evIdx = -1;
     let curWord = '';
     let curSeed = timeline[0].seed;
+    const localFx = { cutPetals: [], withering: [], planted: [] };
+    const replayRng = random(timeline[0].seed ^ 0x517cc1b7);
 
     const frameAt = i => {
       const tMs = (i / fps) * 1000;
       while (evIdx + 1 < timeline.length && timeline[evIdx + 1].tMs <= tMs) {
         evIdx++;
-        curWord = timeline[evIdx].word;
-        curSeed = timeline[evIdx].seed;
+        const ev = timeline[evIdx];
+        const prevWord = curWord;
+        const prevSeed = curSeed;
+        curWord = ev.word;
+        curSeed = ev.seed;
+        if (ev.action === 'cut') spawnCutPetals(localFx.cutPetals, r.w, r.h, og, prevWord, prevSeed, ev.tMs, replayRng);
+        else if (ev.action === 'wither') spawnWither(localFx.withering, r.w, r.h, og, prevWord, prevSeed, ev.tMs, replayRng);
       }
-      drawGarden(og, r.w, r.h, curWord, tMs, false, false, curSeed, preset, dur[preset], true);
+      drawGarden(og, r.w, r.h, curWord, tMs, false, false, curSeed, preset, dur[preset], true, true, localFx);
       return tMs;
     };
 
@@ -3082,6 +3222,11 @@ function setMode(nextMode, skipHash = false) {
       if (word.trim()) document.querySelector('#words').value = word;
       posterWordsInitialized = true;
     }
+    if (!posterFlowerInitialized) {
+      posterFlowerIdx = flowerIdx;
+      posterFlowerInitialized = true;
+      document.querySelectorAll('#posterFlowers button').forEach((x, j) => x.classList.toggle('active', j === posterFlowerIdx));
+    }
     fitPosterCanvas();
     requestAnimationFrame(() => fitPosterCanvas());
     drawPoster(performance.now());
@@ -3121,7 +3266,7 @@ function drawPoster(tMs, targetCtx = pctx) {
   const w = document.querySelector('#words')?.value ?? 'red poppy';
   const T = dur[preset];
   const tSec = ((tMs / 1000) % T + T) % T;
-  drawGarden(targetCtx, r.w, r.h, w, tSec, true, false, posterSeed, preset, T);
+  drawGarden(targetCtx, r.w, r.h, w, tSec, true, false, posterSeed, preset, T, true, true);
 }
 
 function setExportStatus(msg, isErr = false, pct = null) {
