@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://letterbloom-gamma.vercel.app/sitemap.xml

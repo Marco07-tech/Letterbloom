@@ -15,7 +15,7 @@ Letterbloom is a generative typography garden that runs entirely in the browser 
 
 ## Usage
 
-Open `index.html` in a modern browser, or visit the live demo. Start typing.
+Visit the [live Letterbloom studio](https://letterbloom-gamma.vercel.app/), or open `index.html` in a modern browser and start typing.
 
 ## Keyboard shortcuts
 

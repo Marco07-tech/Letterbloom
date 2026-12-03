@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="description" content="Type, and poppies grow from your letters. Space cuts the stems, backspace withers them."><meta name="theme-color" content="#1C1C1B"><meta property="og:type" content="website"><meta property="og:title" content="Letterbloom"><meta property="og:description" content="Type, and poppies grow from your letters. Space cuts the stems, backspace withers them."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Letterbloom"><meta name="twitter:description" content="Type, and poppies grow from your letters. Space cuts the stems, backspace withers them."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='9' r='6' fill='%23D9603A'/%3E%3Ccircle cx='22.5' cy='13.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='20' cy='21.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='12' cy='21.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='9.5' cy='13.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%230E0B0A'/%3E%3C/svg%3E"><title>Letterbloom</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="description" content="Type to grow animated poppies from your letters. Design floral kinetic typography posters in your browser and export PNG, SVG, MP4, or WebM for free."><link rel="canonical" href="https://letterbloom-gamma.vercel.app/"><meta name="theme-color" content="#1C1C1B"><meta property="og:type" content="website"><meta property="og:url" content="https://letterbloom-gamma.vercel.app/"><meta property="og:title" content="Letterbloom: Free Generative Flower &amp; Kinetic Typography Studio"><meta property="og:description" content="Type to grow animated poppies from your letters. Design floral kinetic typography posters in your browser and export PNG, SVG, MP4, or WebM for free."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Letterbloom: Free Generative Flower &amp; Kinetic Typography Studio"><meta name="twitter:description" content="Type to grow animated poppies from your letters. Design floral kinetic typography posters in your browser and export PNG, SVG, MP4, or WebM for free."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='9' r='6' fill='%23D9603A'/%3E%3Ccircle cx='22.5' cy='13.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='20' cy='21.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='12' cy='21.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='9.5' cy='13.5' r='6' fill='%23D9603A'/%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%230E0B0A'/%3E%3C/svg%3E"><title>Letterbloom: Free Generative Flower &amp; Kinetic Typography Studio</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Letterbloom","url":"https://letterbloom-gamma.vercel.app/","applicationCategory":"DesignApplication","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free browser-based generative typography garden and kinetic poster studio where typing grows animated flowers from letters, with exports to PNG, SVG, MP4, WebM, and typing replay videos."}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1C1C1B;--flower:#D9603A;--stem:#A8A08A;--line:#FFD0B8;--type:#F4EFE6;--core:#0E0B0A;--panel:#141413;--border:#262624;--muted:#8C8C88;--m-in:150ms;--m-out:120ms;--m-press:90ms;--m-panel:200ms;--m-slide:240ms;--m-ease:cubic-bezier(.2,.8,.2,1);--m-ease-io:cubic-bezier(.65,0,.35,1)}
@@ -16,7 +19,7 @@ button,input,textarea{font:inherit}
 #garden{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 #typeInput{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none;color:transparent;background:transparent;border:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.brand{position:absolute;z-index:3;top:max(22px,env(safe-area-inset-top));left:max(26px,env(safe-area-inset-left));font-size:15px;letter-spacing:.04em;line-height:1}
+.brand{position:absolute;z-index:3;top:max(22px,env(safe-area-inset-top));left:max(26px,env(safe-area-inset-left));font-size:15px;font-weight:400;letter-spacing:.04em;line-height:1;margin:0}
 .mode{position:fixed;z-index:30;right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));border:1px solid color-mix(in srgb,var(--type) 22%,transparent);border-radius:99px;padding:3px;display:flex;gap:3px;background:var(--bg);cursor:default;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .mode.in-poster{--type:#F4EFE6;--bg:rgba(20,20,19,0.85);border-color:#3A3A38}
 .mode button{position:relative;z-index:1;border:0;border-radius:99px;padding:7px 16px;background:transparent;color:var(--type);font-size:12.5px;letter-spacing:.04em;cursor:pointer;transition:color 120ms var(--m-ease),transform var(--m-press) var(--m-ease)}
@@ -61,6 +64,8 @@ button,input,textarea{font:inherit}
 .sheet-list{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:12px;align-items:center}
 .sheet-list kbd{background:#232320;border:1px solid #383834;border-radius:6px;padding:2px 7px;font-size:11px;color:#F4EFE6;white-space:nowrap}
 .sheet-desc{color:#B8B5AE}
+.about-copy{font-size:12.5px;line-height:1.65;color:#D6D3CD;margin:0 0 12px}
+.about-copy a{color:#FFD0B8;text-underline-offset:3px}
 .replay-bar{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:35;background:#161615;color:#F4EFE6;border:1px solid #353532;border-radius:12px;padding:8px 12px;font-size:12px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .replay-bar[hidden]{display:none}
 .replay-prog{width:90px;height:4px;background:#262624;border-radius:99px;overflow:hidden}
@@ -71,7 +76,7 @@ button,input,textarea{font:inherit}
 .poster.open{display:grid}
 .panel{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
 .panel-head{padding:18px 20px 14px;border-bottom:1px solid var(--border);flex:none}
-.panel-head h1{font:600 22px/1.15 'Playfair Display',Georgia,serif;margin:0 0 4px;color:#F4EFE6}
+.panel-head h2{font:600 22px/1.15 'Playfair Display',Georgia,serif;margin:0 0 4px;color:#F4EFE6}
 .panel-meta{color:var(--muted);font-size:11px;letter-spacing:.04em}
 .mobile-tabs{display:none}
 .panel-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px 0}
@@ -184,7 +189,7 @@ button,input,textarea{font:inherit}
   <canvas id="garden" aria-label="Interactive poppy garden canvas that grows flowers from typed letters"></canvas>
   <textarea id="typeInput" aria-label="Type to grow a garden" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">&#8203;</textarea>
   <div id="liveText" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-  <div class="brand">letterbloom</div>
+  <h1 class="brand">letterbloom</h1>
   <div class="bottom">
     <div class="hints"><span>type to grow</span><span>space cuts</span><span>backspace withers</span><span>enter new line</span><span>esc clears</span></div>
     <div class="controls">
@@ -211,6 +216,7 @@ button,input,textarea{font:inherit}
           <button class="pop-item" id="replayBtn" type="button" disabled title="Type something first to record a session replay"><span class="pop-k">Video</span><span class="pop-v">Export replay</span></button>
         </div>
       </div>
+      <button class="exportBtn" id="aboutBtn" type="button" title="About Letterbloom" aria-label="About Letterbloom">About</button>
       <button class="exportBtn" id="helpBtn" type="button" title="Keyboard shortcuts (Alt+?)" aria-label="Keyboard shortcuts">?</button>
     </div>
   </div>
@@ -242,10 +248,21 @@ button,input,textarea{font:inherit}
     </div>
   </div>
 </div>
+<div class="sheet" id="aboutSheet" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="aboutTitle">About Letterbloom</h2>
+      <button class="sheet-close" id="aboutClose" type="button" aria-label="Close about">Esc</button>
+    </div>
+    <p class="about-copy">Letterbloom is a free, browser-based generative typography garden and kinetic poster studio. Type to grow animated poppies and wildflowers from your letters, cut stems with Space, or wither letters with Backspace.</p>
+    <p class="about-copy">Switch to <strong>Poster</strong> mode for botanical compositions, ten color palettes, aspect ratios from 1:1 to 9:16, and instant exports to PNG, SVG vector, MP4/WebM video loops, PNG frame sequences, and typing replay videos.</p>
+    <p class="about-copy" style="margin-bottom:0">Explore <a href="/floral-typography.html">floral typography &amp; flower lettering presets</a>.</p>
+  </div>
+</div>
 <section class="poster" id="poster" aria-label="Poster Studio">
   <aside class="panel">
     <div class="panel-head">
-      <h1>Poster Studio</h1>
+      <h2>Poster Studio</h2>
       <div class="panel-meta" id="loopline">1:1 · 1080×1080 · 3s loop · 30 fps</div>
     </div>
     <div class="mobile-tabs" id="mobileTabs">
@@ -298,7 +315,7 @@ button,input,textarea{font:inherit}
           <div class="seg" id="posterDensities"></div>
         </div>
       </div>
-      <button class="exportBtn" id="helpBtn" type="button" title="Keyboard shortcuts (Alt+?)" aria-label="Keyboard shortcuts">?</button>
+      <button class="exportBtn" id="posterHelpBtn" type="button" title="Keyboard shortcuts (Alt+?)" aria-label="Keyboard shortcuts">?</button>
     </div>
     <div class="poster-actions" data-sec="export">
       <div class="panel-meta" id="exportSpec">EXPORT · 1080 × 1080</div>
@@ -4067,12 +4084,36 @@ function toggleShortcutSheet(force) {
 }
 document.querySelector('#shortcutClose').onclick = () => toggleShortcutSheet(false);
 document.querySelector('#helpBtn').onclick = e => { e.stopPropagation(); toggleShortcutSheet(true); };
+const posterHelpBtn = document.querySelector('#posterHelpBtn');
+if (posterHelpBtn) posterHelpBtn.onclick = e => { e.stopPropagation(); toggleShortcutSheet(true); };
 shortcutSheet.addEventListener('pointerdown', e => {
   if (e.target === shortcutSheet) { e.preventDefault(); toggleShortcutSheet(false); }
 });
 
+const aboutSheet = document.querySelector('#aboutSheet');
+function toggleAboutSheet(open) {
+  if (!aboutSheet) return;
+  if (open) {
+    aboutSheet.hidden = false;
+    document.querySelector('#aboutClose')?.focus();
+  } else {
+    aboutSheet.hidden = true;
+    if (mode === 'type') focusType();
+  }
+}
+document.querySelector('#aboutBtn')?.addEventListener('click', e => { e.stopPropagation(); toggleAboutSheet(true); });
+document.querySelector('#aboutClose')?.addEventListener('click', () => toggleAboutSheet(false));
+aboutSheet?.addEventListener('pointerdown', e => {
+  if (e.target === aboutSheet) { e.preventDefault(); toggleAboutSheet(false); }
+});
+
 addEventListener('keydown', e => {
   markUserInput();
+  if (aboutSheet && !aboutSheet.hidden && e.key === 'Escape') {
+    e.preventDefault();
+    toggleAboutSheet(false);
+    return;
+  }
   if (!shortcutSheet.hidden && e.key === 'Escape') {
     e.preventDefault();
     toggleShortcutSheet(false);
