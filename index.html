@@ -349,6 +349,7 @@ button,input,textarea{font:inherit}
 </section>
 <script>
 const getDPR = () => Math.min(window.devicePixelRatio || 1, 2);
+let _modeAnimGen = 0;
 const palettes = [
   ['Ember', '#1C1C1B', '#D9603A', '#A8A08A', '#FFD0B8', '#F4EFE6', '#0E0B0A'],
   ['Night', '#0A1520', '#F2502E', '#6F8E9E', '#FFC2AE', '#FFFFFF', '#05080C'],
@@ -3533,7 +3534,7 @@ function safeSlug(s) {
 }
 
 function exportPNG() {
-  const d = devicePixelRatio || 1;
+  const d = c.width / innerWidth;
   const cv = document.createElement('canvas');
   cv.width = c.width;
   cv.height = c.height;
@@ -3884,7 +3885,6 @@ document.querySelector('#posterSvg').onclick = () => {
   setExportStatus(`Saved SVG · ${ratios[ratioIdx].w}×${ratios[ratioIdx].h}`, false);
 };
 
-let _modeAnimGen = 0;
 function setMode(nextMode, skipHash = false) {
   mode = nextMode === 'poster' ? 'poster' : 'type';
   const gen = ++_modeAnimGen;
