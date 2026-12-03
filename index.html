@@ -203,7 +203,6 @@ button,input,textarea{font:inherit}
         </div>
       </div>
       <button class="exportBtn" id="soundBtn" type="button" aria-pressed="false" title="Toggle keystroke sound">♪ Sound Off</button>
-      <button class="exportBtn" id="shareBtn" type="button" title="Copy shareable link">Share</button>
       <div class="pop-wrap">
         <button class="exportBtn" id="exportPopBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="exportPop">Export</button>
         <div class="popover" id="exportPop" role="dialog" aria-label="Export options" hidden>
@@ -1852,28 +1851,27 @@ function syncLiveText() {
 }
 
 const STATE_SCHEMA = [
-  { key: 'word', def: '', hash: 'w', storage: 'word', kind: 'string', maxLen: 120, get: () => word, set: v => { word = v; } },
-  { key: 'pal', def: 0, hash: 'p', storage: 'pal', kind: 'int', max: () => palettes.length - 1, get: () => pal, set: v => { pal = v; } },
-  { key: 'densityIdx', def: 1, hash: 'd', storage: 'densityIdx', kind: 'int', max: () => densities.length - 1, get: () => densityIdx, set: v => { densityIdx = v; }, onHashLoad: v => { posterDensityIdx = v; } },
-  { key: 'fontIdx', def: 0, hash: 'f', storage: 'fontIdx', kind: 'int', max: () => fonts.length - 1, get: () => fontIdx, set: v => { fontIdx = v; }, onHashLoad: v => { posterFontIdx = v; } },
-  { key: 'flowerIdx', def: 0, hash: 'fl', storage: 'flowerIdx', kind: 'flower', deprecated: true, get: () => 0, set: () => {} },
-  { key: 'mixPool', def: 1, hash: 'mp', storage: 'mixPool', kind: 'int', min: 1, max: 511, deprecated: true, get: () => 1, set: () => {} },
-  { key: 'seed', def: () => (Math.random() * 1e9) | 0, hash: 's', storage: 'seed', kind: 'int', alwaysHash: true, get: () => seed, set: v => { seed = v; } },
-  { key: 'mode', def: 'type', hash: 'mode', storage: null, kind: 'enum', values: ['type', 'poster'], get: () => mode, set: v => { mode = v; } },
-  { key: 'posterWords', def: 'red poppy', hash: 'pw', storage: 'posterWords', kind: 'string', maxLen: 120, get: () => document.querySelector('#words')?.value ?? 'red poppy', set: v => { const el = document.querySelector('#words'); if (el) el.value = v; }, onLoad: () => { posterWordsInitialized = true; }, onReset: () => { posterWordsInitialized = false; } },
-  { key: 'posterSeed', def: 7, hash: 'ps', storage: 'posterSeed', kind: 'int', get: () => posterSeed, set: v => { posterSeed = v; } },
-  { key: 'styleIdx', def: 0, hash: 'st', storage: 'styleIdx', kind: 'int', max: () => posterStyles.length - 1, get: () => styleIdx, set: v => { styleIdx = v; } },
-  { key: 'ratioIdx', def: 0, hash: 'r', storage: 'ratioIdx', kind: 'int', max: () => ratios.length - 1, get: () => ratioIdx, set: v => { ratioIdx = v; } },
-  { key: 'caption', def: 'botanical specimen', hash: 'c', storage: 'caption', kind: 'string', maxLen: 48, get: () => document.querySelector('#caption')?.value ?? 'botanical specimen', set: v => { const el = document.querySelector('#caption'); if (el) el.value = v; } },
-  { key: 'preset', def: 0, hash: 'm', storage: 'preset', kind: 'int', max: () => names.length - 1, get: () => preset, set: v => { preset = v; } },
-  { key: 'posterAlign', def: 'center', hash: 'al', storage: 'posterAlign', kind: 'enum', values: aligns, get: () => posterAlign, set: v => { posterAlign = v; } },
-  { key: 'posterScaleIdx', def: 1, hash: 'sc', storage: 'posterScaleIdx', kind: 'int', max: () => scales.length - 1, get: () => posterScaleIdx, set: v => { posterScaleIdx = v; } },
-  { key: 'posterDensityIdx', def: 1, hash: 'pd', storage: 'posterDensityIdx', kind: 'int', max: () => densities.length - 1, get: () => posterDensityIdx, set: v => { posterDensityIdx = v; } },
-  { key: 'posterFontIdx', def: 0, hash: 'pf', storage: 'posterFontIdx', kind: 'int', max: () => fonts.length - 1, get: () => posterFontIdx, set: v => { posterFontIdx = v; } },
-  { key: 'posterFlowerIdx', def: 0, hash: 'pfl', storage: 'posterFlowerIdx', kind: 'flower', deprecated: true, get: () => 0, set: () => {} }
+  { key: 'word', storage: 'word', kind: 'string', maxLen: 120, get: () => word, set: v => { word = v; } },
+  { key: 'pal', storage: 'pal', kind: 'int', max: () => palettes.length - 1, get: () => pal, set: v => { pal = v; } },
+  { key: 'densityIdx', storage: 'densityIdx', kind: 'int', max: () => densities.length - 1, get: () => densityIdx, set: v => { densityIdx = v; } },
+  { key: 'fontIdx', storage: 'fontIdx', kind: 'int', max: () => fonts.length - 1, get: () => fontIdx, set: v => { fontIdx = v; } },
+  { key: 'flowerIdx', storage: 'flowerIdx', kind: 'flower', deprecated: true, get: () => 0, set: () => {} },
+  { key: 'mixPool', storage: 'mixPool', kind: 'int', min: 1, max: 511, deprecated: true, get: () => 1, set: () => {} },
+  { key: 'seed', storage: 'seed', kind: 'int', get: () => seed, set: v => { seed = v; } },
+  { key: 'posterWords', storage: 'posterWords', kind: 'string', maxLen: 120, get: () => document.querySelector('#words')?.value ?? 'red poppy', set: v => { const el = document.querySelector('#words'); if (el) el.value = v; }, onLoad: () => { posterWordsInitialized = true; } },
+  { key: 'posterSeed', storage: 'posterSeed', kind: 'int', get: () => posterSeed, set: v => { posterSeed = v; } },
+  { key: 'styleIdx', storage: 'styleIdx', kind: 'int', max: () => posterStyles.length - 1, get: () => styleIdx, set: v => { styleIdx = v; } },
+  { key: 'ratioIdx', storage: 'ratioIdx', kind: 'int', max: () => ratios.length - 1, get: () => ratioIdx, set: v => { ratioIdx = v; } },
+  { key: 'caption', storage: 'caption', kind: 'string', maxLen: 48, get: () => document.querySelector('#caption')?.value ?? 'botanical specimen', set: v => { const el = document.querySelector('#caption'); if (el) el.value = v; } },
+  { key: 'preset', storage: 'preset', kind: 'int', max: () => names.length - 1, get: () => preset, set: v => { preset = v; } },
+  { key: 'posterAlign', storage: 'posterAlign', kind: 'enum', values: aligns, get: () => posterAlign, set: v => { posterAlign = v; } },
+  { key: 'posterScaleIdx', storage: 'posterScaleIdx', kind: 'int', max: () => scales.length - 1, get: () => posterScaleIdx, set: v => { posterScaleIdx = v; } },
+  { key: 'posterDensityIdx', storage: 'posterDensityIdx', kind: 'int', max: () => densities.length - 1, get: () => posterDensityIdx, set: v => { posterDensityIdx = v; } },
+  { key: 'posterFontIdx', storage: 'posterFontIdx', kind: 'int', max: () => fonts.length - 1, get: () => posterFontIdx, set: v => { posterFontIdx = v; } },
+  { key: 'posterFlowerIdx', storage: 'posterFlowerIdx', kind: 'flower', deprecated: true, get: () => 0, set: () => {} }
 ];
 
-function parseSchemaValue(f, raw, fromHash) {
+function parseSchemaValue(f, raw) {
   if (f.kind === 'string') {
     return typeof raw === 'string' ? raw.slice(0, f.maxLen) : undefined;
   }
@@ -1882,19 +1880,17 @@ function parseSchemaValue(f, raw, fromHash) {
   }
   if (f.kind === 'flower') {
     if (raw === 'mix') return 0;
-    const n = fromHash ? (/^\d+$/.test(raw) ? parseInt(raw, 10) : NaN) : raw;
-    if (fromHash ? Number.isNaN(n) : !Number.isInteger(n)) return undefined;
-    return n >= 0 ? 0 : undefined;
+    if (!Number.isInteger(raw)) return undefined;
+    return raw >= 0 ? 0 : undefined;
   }
   if (f.kind === 'int') {
-    const n = fromHash ? parseInt(raw, 10) : raw;
-    if (fromHash ? Number.isNaN(n) : !Number.isInteger(n)) return undefined;
+    if (!Number.isInteger(raw)) return undefined;
     if (f.max !== undefined) {
       const minVal = f.min ?? 0;
       const maxVal = typeof f.max === 'function' ? f.max() : f.max;
-      return n >= minVal && n <= maxVal ? n : undefined;
+      return raw >= minVal && raw <= maxVal ? raw : undefined;
     }
-    return n | 0;
+    return raw | 0;
   }
   return undefined;
 }
@@ -1925,39 +1921,9 @@ function loadFromStorage() {
     if (!d || typeof d !== 'object') return;
     for (const f of STATE_SCHEMA) {
       if (!f.storage || !(f.storage in d)) continue;
-      const val = parseSchemaValue(f, d[f.storage], false);
+      const val = parseSchemaValue(f, d[f.storage]);
       if (val !== undefined) {
         f.set(val);
-        f.onLoad?.(val);
-      }
-    }
-  } catch (_) {}
-}
-
-function syncHash() {
-  const params = new URLSearchParams();
-  for (const f of STATE_SCHEMA) {
-    if (!f.hash || f.deprecated) continue;
-    const val = f.get();
-    const defVal = typeof f.def === 'function' ? undefined : f.def;
-    if (f.alwaysHash || val !== defVal) {
-      params.set(f.hash, String(val));
-    }
-  }
-  try { history.replaceState(null, '', '#' + params.toString()); } catch (_) {}
-  saveToStorage();
-}
-
-function loadFromHash() {
-  if (!location.hash || location.hash.length < 2) return;
-  try {
-    const params = new URLSearchParams(location.hash.slice(1));
-    for (const f of STATE_SCHEMA) {
-      if (!f.hash || !params.has(f.hash)) continue;
-      const val = parseSchemaValue(f, params.get(f.hash), true);
-      if (val !== undefined) {
-        f.set(val);
-        f.onHashLoad?.(val);
         f.onLoad?.(val);
       }
     }
@@ -1968,10 +1934,10 @@ function focusType() {
   if (mode === 'type') inp.focus({ preventScroll: true });
 }
 
-function setpal(i, skipHash = false) {
+function setpal(i, immediate = false) {
   const noMotion = !!(reducedMotionQ && reducedMotionQ.matches);
   const now = performance.now();
-  if (skipHash || noMotion || i === pal) {
+  if (immediate || noMotion || i === pal) {
     _palFadeStart = -1;
     pal = i;
     const target = palettesRgb[i];
@@ -2003,7 +1969,7 @@ function setpal(i, skipHash = false) {
   }
   document.querySelectorAll('.swatch').forEach((b, j) => b.classList.toggle('active', j === i));
   document.querySelectorAll('#posterPalettes .pal-chip').forEach((b, j) => b.classList.toggle('active', j === i));
-  if (!skipHash) syncHash();
+  if (!immediate) saveToStorage();
   if (mode === 'poster') drawPoster(now);
 }
 
@@ -2066,7 +2032,7 @@ fonts.forEach((f, i) => {
   b.onclick = () => {
     posterFontIdx = i;
     document.querySelectorAll('#posterFonts button').forEach((x, j) => x.classList.toggle('active', j === i));
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#posterFonts').append(b);
@@ -2080,7 +2046,7 @@ aligns.forEach(al => {
   b.onclick = () => {
     posterAlign = al;
     document.querySelectorAll('#posterAligns button').forEach(x => x.classList.toggle('active', x === b));
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#posterAligns').append(b);
@@ -2094,7 +2060,7 @@ scales.forEach((sc, i) => {
   b.onclick = () => {
     posterScaleIdx = i;
     document.querySelectorAll('#posterScales button').forEach((x, j) => x.classList.toggle('active', j === i));
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#posterScales').append(b);
@@ -2108,7 +2074,7 @@ densities.forEach((d, i) => {
   b.onclick = () => {
     posterDensityIdx = i;
     document.querySelectorAll('#posterDensities button').forEach((x, j) => x.classList.toggle('active', j === i));
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#posterDensities').append(b);
@@ -2124,7 +2090,7 @@ ratios.forEach((r, i) => {
     document.querySelectorAll('#ratios .card').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     updateLoopMeta();
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#ratios').append(b);
@@ -2140,7 +2106,7 @@ posterStyles.forEach((st, i) => {
     document.querySelectorAll('#styles .card').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     updateLoopMeta();
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#styles').append(b);
@@ -2156,7 +2122,7 @@ names.forEach((n, i) => {
     document.querySelectorAll('#motions .card').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     updateLoopMeta();
-    syncHash();
+    saveToStorage();
     drawPoster(performance.now());
   };
   document.querySelector('#motions').append(b);
@@ -2262,8 +2228,8 @@ function initSlidingIndicators() {
 }
 initSlidingIndicators();
 
-function applyStateToUI(skipHash = false) {
-  setpal(pal, skipHash);
+function applyStateToUI(immediate = false) {
+  setpal(pal, immediate);
   document.querySelector('#densityBtn .pop-v').textContent = densities[densityIdx].name;
   document.querySelector('#fontBtn .pop-v').textContent = fonts[fontIdx].name;
   const hBtn = document.querySelector('#hapticsBtn');
@@ -2280,7 +2246,7 @@ function applyStateToUI(skipHash = false) {
   document.querySelectorAll('#motions .card').forEach((x, j) => x.classList.toggle('active', j === preset));
   syncLiveText();
   updateLoopMeta();
-  if (typeof setMode === 'function') setMode(mode, skipHash);
+  if (typeof setMode === 'function') setMode(mode, immediate);
 }
 
 const _gardenCache = new Map();
@@ -2315,42 +2281,15 @@ if (document.fonts) {
   ]).then(invalidateGardenCache).catch(() => {});
 }
 
-function resetStateDefaults() {
-  for (const f of STATE_SCHEMA) {
-    f.set(typeof f.def === 'function' ? f.def() : f.def);
-    f.onReset?.();
-  }
+if (location.hash) {
+  try { history.replaceState(null, '', location.pathname); } catch (_) {}
 }
-
-function hasHashParams() {
-  return Boolean(location.hash && location.hash.length >= 2 && new URLSearchParams(location.hash.slice(1)).toString().length > 0);
-}
-
-if (hasHashParams()) {
-  resetStateDefaults();
-  loadFromHash();
-} else {
-  loadFromStorage();
-}
+loadFromStorage();
 if (word.length > 0) {
   hasInteracted = true;
   snapExistingBirths = true;
 }
 applyStateToUI(true);
-
-addEventListener('hashchange', () => {
-  resetStateDefaults();
-  if (hasHashParams()) {
-    loadFromHash();
-  } else {
-    loadFromStorage();
-  }
-  stemBirths.clear();
-  _lastBirthStems = null;
-  hasInteracted = word.length > 0;
-  snapExistingBirths = word.length > 0;
-  applyStateToUI(true);
-});
 
 let viewH = innerHeight;
 function resize() {
@@ -3910,7 +3849,7 @@ function addText(s) {
   }
   caretAt = performance.now();
   syncLiveText();
-  syncHash();
+  saveToStorage();
 }
 
 let lastHandledKeyAt = 0;
@@ -3933,7 +3872,7 @@ function handleTypeKeydown(e) {
     }
     caretAt = performance.now();
     syncLiveText();
-    syncHash();
+    saveToStorage();
     return true;
   }
   if (shortcutSheet && !shortcutSheet.hidden) {
@@ -3950,7 +3889,7 @@ function handleTypeKeydown(e) {
     }
     e.preventDefault();
     lastHandledKeyAt = performance.now();
-    if (word) { pushUndo(); word = ''; seed = (Math.random() * 1e9) | 0; planted.length = 0; recordReplay('clear'); syncLiveText(); syncHash(); }
+    if (word) { pushUndo(); word = ''; seed = (Math.random() * 1e9) | 0; planted.length = 0; recordReplay('clear'); syncLiveText(); saveToStorage(); }
     caretAt = performance.now();
     return true;
   } else if (e.key === 'Backspace') {
@@ -3964,7 +3903,7 @@ function handleTypeKeydown(e) {
       triggerHaptic();
       recordReplay('wither');
       syncLiveText();
-      syncHash();
+      saveToStorage();
     }
     caretAt = performance.now();
     return true;
@@ -4012,7 +3951,7 @@ inp.addEventListener('input', () => {
     recordReplay('wither');
     caretAt = performance.now();
     syncLiveText();
-    syncHash();
+    saveToStorage();
   }
   inp.value = '\u200b';
 });
@@ -4186,14 +4125,14 @@ document.querySelector('#densityBtn').onclick = e => {
   e.stopPropagation();
   densityIdx = (densityIdx + 1) % densities.length;
   e.currentTarget.querySelector('.pop-v').textContent = densities[densityIdx].name;
-  syncHash();
+  saveToStorage();
 };
 
 document.querySelector('#fontBtn').onclick = e => {
   e.stopPropagation();
   fontIdx = (fontIdx + 1) % fonts.length;
   e.currentTarget.querySelector('.pop-v').textContent = fonts[fontIdx].name;
-  syncHash();
+  saveToStorage();
 };
 
 document.querySelector('#reshuffleBtn').onclick = e => {
@@ -4203,7 +4142,7 @@ document.querySelector('#reshuffleBtn').onclick = e => {
   stemBirths.clear();
   _lastBirthStems = null;
   snapExistingBirths = false;
-  syncHash();
+  saveToStorage();
 };
 
 function applyStarterPreset(p) {
@@ -4221,7 +4160,7 @@ function applyStarterPreset(p) {
   caretAt = performance.now();
   recordReplay('add');
   applyStateToUI(false);
-  syncHash();
+  saveToStorage();
   closePopovers(true);
 }
 
@@ -4246,26 +4185,6 @@ document.querySelector('#soundBtn').onclick = e => {
   e.currentTarget.classList.toggle('on', soundOn);
   if (soundOn) playTone('newline');
   focusType();
-};
-
-document.querySelector('#shareBtn').onclick = async e => {
-  e.stopPropagation();
-  syncHash();
-  focusType();
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'Letterbloom', url: location.href });
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(location.href);
-    showToast('Copied garden link');
-  } catch (_) {
-    showToast('Link updated in URL bar');
-  }
 };
 
 function download(blob, name) {
@@ -4523,7 +4442,7 @@ document.querySelector('#posterSvg').onclick = () => {
   setExportStatus(`Saved SVG · ${ratios[ratioIdx].w}×${ratios[ratioIdx].h}`, false);
 };
 
-function setMode(nextMode, skipHash = false) {
+function setMode(nextMode, immediate = false) {
   mode = nextMode === 'poster' ? 'poster' : 'type';
   const gen = ++_modeAnimGen;
   const posterEl = document.querySelector('#poster');
@@ -4544,7 +4463,7 @@ function setMode(nextMode, skipHash = false) {
     c.style.display = 'none';
     if (panelEl) { panelEl.style.opacity = ''; panelEl.style.transform = ''; }
     if (stageEl) { stageEl.style.opacity = ''; }
-    if (!skipHash) {
+    if (!immediate) {
       runMotionEnter(panelEl, { x: [-24, 0], opacity: [0, 1] }, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
       runMotionEnter(stageEl, { opacity: [0, 1] }, { duration: 0.2, ease: 'easeOut' });
     }
@@ -4570,7 +4489,7 @@ function setMode(nextMode, skipHash = false) {
       startTypeLoop();
       setTimeout(() => focusType(), 20);
     };
-    if (!skipHash && posterEl.classList.contains('open') && _motionMod && !(reducedMotionQ && reducedMotionQ.matches)) {
+    if (!immediate && posterEl.classList.contains('open') && _motionMod && !(reducedMotionQ && reducedMotionQ.matches)) {
       Promise.all([
         runMotionExit(panelEl, { x: [0, -24], opacity: [1, 0] }, { duration: 0.14, ease: 'easeIn' }),
         runMotionExit(stageEl, { opacity: [1, 0] }, { duration: 0.14, ease: 'easeIn' })
@@ -4579,7 +4498,7 @@ function setMode(nextMode, skipHash = false) {
       finishToType();
     }
   }
-  if (!skipHash) syncHash();
+  if (!immediate) saveToStorage();
 }
 
 document.querySelectorAll('[data-mode]').forEach(b => {
@@ -4588,18 +4507,18 @@ document.querySelectorAll('[data-mode]').forEach(b => {
 
 document.querySelector('#words').oninput = e => {
   e.target.value = e.target.value.slice(0, 120);
-  syncHash();
+  saveToStorage();
   drawPoster(performance.now());
 };
 
 document.querySelector('#caption').oninput = () => {
-  syncHash();
+  saveToStorage();
   drawPoster(performance.now());
 };
 
 document.querySelector('#regrow').onclick = () => {
   posterSeed = (Math.random() * 1e9) | 0;
-  syncHash();
+  saveToStorage();
   drawPoster(performance.now());
 };
 

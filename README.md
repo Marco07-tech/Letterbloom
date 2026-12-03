@@ -10,7 +10,6 @@ Letterbloom is a generative typography garden that runs entirely in the browser 
 - Poster Studio with multiple compositions, aspect ratios, motion presets and palettes
 - Multiple flower types and ten colour palettes
 - Export to PNG, SVG, MP4 or WebM, a PNG frame sequence (ZIP), and a typing replay video
-- Shareable links that reproduce the same garden
 - Undo and redo, keyboard shortcuts, optional keystroke sound and haptics
 - Autosave and accessibility support
 
